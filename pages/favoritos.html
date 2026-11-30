@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Favoritos — Velforce Empire</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div id="shell"></div>
+  <div class="page-hero">
+    <h1>Favoritos Velforce Family</h1>
+    <p>Seus produtos preferidos</p>
+  </div>
+  <section class="section">
+    <div class="products" id="lista"></div>
+  </section>
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    initPage("favoritos");
+    const ids = favs();
+    const list = PRODUCTS.filter(p => ids.includes(p.id));
+    const el = document.getElementById("lista");
+    if (!list.length) {
+      el.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px">Nenhum favorito ainda. Explore a loja e clique no coração!</p>';
+    } else {
+      renderProducts(list, el);
+    }
+  </script>
+</body>
+</html>

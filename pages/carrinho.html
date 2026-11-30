@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrinho — Velforce Empire</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div id="shell"></div>
+
+  <div class="cart-page">
+    <h1>Seu Carrinho</h1>
+    <div class="cart-steps">
+      <span class="active">1 · Carrinho</span>
+      <span>2 · Entrega</span>
+      <span>3 · Pagamento</span>
+    </div>
+
+    <div id="cart-content"></div>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    initPage("");
+
+    function renderCart() {
+      const cart = getCart();
+      const el = document.getElementById("cart-content");
+
+      if (!cart.length) {
+        el.innerHTML = `
+          <div class="cart-empty">
+            <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            <h2>Seu carrinho está vazio</h2>
+            <p>Adicione produtos para continuar</p>
+            <br>
+            <a href="../index.html" class="btn-gold">Explorar produtos</a>
+          </div>`;
+        return;
+      }
+
+      let subtotal = 0;
+      const itemsHtml = cart.map(item => {
+        const p = getProduct(item.id);
+        if (!p) return "";
+        const total = p.price * item.qty;
+        subtotal += total;
+        return `
+          <div class="cart-item" data-id="${p.id}">
+            <img src="${imgPath(p)}" alt="${p.name}">
+            <div class="cart-item-info">
+              <h3>${p.name}</h3>
+              <div class="price">${money(p.price)} cada</div>
+              <div class="qty-ctrl">
+                <button data-qty="-1">−</button>
+                <span>${item.qty}</span>
+                <button data-qty="1">+</button>
+              </div>
+              <button class="btn-remove" data-remove>Remover</button>
+            </div>
+            <div class="price">${money(total)}</div>
+          </div>`;
+      }).join("");
+
+      const freteGratis = subtotal >= 299;
+      const frete = freteGratis ? 0 : 19.90;
+
+      el.innerHTML = `
+        <div class="cart-layout">
+          <div>
+            ${freteGratis
+              ? '<div class="frete-msg">✦ Parabéns! Você ganhou <strong>frete grátis</strong>.</div>'
+              : `<div class="frete-msg" style="background:rgba(212,175,55,.12);color:var(--gold2)">Adicione mais ${money(299 - subtotal)} para ganhar frete grátis</div>`}
+            <div class="cart-items">${itemsHtml}</div>
+          </div>
+          <aside class="cart-summary">
+            <h3>Resumo do Pedido</h3>
+            <div class="summary-row"><span>Itens</span><span>${cartCount()}</span></div>
+            <div class="summary-row"><span>Subtotal</span><span>${money(subtotal)}</span></div>
+            <div class="summary-row"><span>Frete</span><span>${frete === 0 ? "Grátis" : money(frete)}</span></div>
+            <div class="coupon">
+              <input type="text" id="cupom" placeholder="Cupom de desconto" value="">
+              <button id="btn-cupom">Aplicar</button>
+            </div>
+            <div class="summary-row total"><span>Total</span><span id="total">${money(subtotal + frete)}</span></div>
+            <button class="btn-checkout" id="btn-finalizar">Finalizar compra</button>
+            <p style="text-align:center;font-size:11px;color:#888;margin-top:10px">Pedido 100% seguro · Troca grátis em até 30 dias</p>
+            <button id="btn-limpar" style="display:block;margin:12px auto 0;font-size:12px;color:#c0392b">Esvaziar carrinho</button>
+          </aside>
+        </div>`;
+
+      // Bind events
+      el.querySelectorAll("[data-qty]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.closest(".cart-item").dataset.id;
+          changeQty(id, +btn.dataset.qty);
+          renderCart();
+        });
+      });
+      el.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          removeFromCart(btn.closest(".cart-item").dataset.id);
+          toast("Item removido");
+          renderCart();
+        });
+      });
+      document.getElementById("btn-limpar").addEventListener("click", () => {
+        clearCart();
+        toast("Carrinho esvaziado");
+        renderCart();
+      });
+      document.getElementById("btn-cupom").addEventListener("click", () => {
+        const code = document.getElementById("cupom").value.trim().toUpperCase();
+        if (code === "REALEZA50") {
+          toast("Cupom REALEZA50 aplicado! (demonstração)");
+        } else {
+          toast("Cupom inválido");
+        }
+      });
+      document.getElementById("btn-finalizar").addEventListener("click", () => {
+        location.href = "checkout.html";
+      });
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>

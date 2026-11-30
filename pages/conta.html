@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha conta — Velforce Empire</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <div id="shell"></div>
+  <div class="page-hero"><h1>Minha conta</h1><p>Gerencie seus dados e pedidos</p></div>
+  <section class="section" style="max-width:720px;margin:0 auto">
+    <div id="conta-root"></div>
+  </section>
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    initPage("");
+    const root = document.getElementById("conta-root");
+    const s = getSession();
+    if (!s) {
+      root.innerHTML = `<div style="text-align:center;padding:40px;background:#12123a;border-radius:16px">
+        <p style="margin-bottom:16px;color:var(--muted)">Você precisa entrar para ver sua conta.</p>
+        <a href="login.html" class="btn-gold">Fazer login</a>
+      </div>`;
+    } else {
+      const orders = (store.get("vf_orders", []) || []).filter(o => o.email === s.email || true);
+      root.innerHTML = `
+        <div style="background:#12123a;border-radius:16px;padding:24px;margin-bottom:20px;border:1px solid rgba(212,175,55,.2)">
+          <h2 style="font-family:var(--title);margin-bottom:8px">Olá, ${s.nome || "Cliente"} 👋</h2>
+          <p style="color:var(--muted);font-size:14px">${s.email}</p>
+          <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap">
+            <a href="pedidos.html" class="btn-gold">Meus pedidos</a>
+            <a href="favoritos.html" class="btn-gold" style="background:transparent;border:1px solid var(--gold);color:var(--gold2)">Favoritos</a>
+            <button class="btn-gold" id="btn-logout" style="background:#333;color:#fff">Sair</button>
+          </div>
+        </div>
+        <div style="background:#12123a;border-radius:16px;padding:24px;border:1px solid rgba(255,255,255,.06)">
+          <h3 style="margin-bottom:12px">Resumo</h3>
+          <p style="font-size:14px;color:#ccc">Pedidos: <strong>${orders.length}</strong></p>
+          <p style="font-size:14px;color:#ccc">Favoritos: <strong>${favs().length}</strong></p>
+          <p style="font-size:14px;color:#ccc">Itens no carrinho: <strong>${cartCount()}</strong></p>
+        </div>`;
+      document.getElementById("btn-logout").onclick = () => { logout(); location.href = "login.html"; };
+    }
+  </script>
+</body>
+</html>
